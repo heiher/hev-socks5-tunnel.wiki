@@ -1,0 +1,173 @@
+{
+  "system": {
+    "cpu": "AMD Ryzen 9 7950X 16-Core Processor",
+    "nproc": 32,
+    "cpu_max_ghz": 5.9,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.3.7-arch1-1",
+    "iperf3": "3.20",
+    "date": "2026-12-09",
+    "socks5_server": {
+      "repo": "https://github.com/heiher/hev-socks5-server",
+      "version": "2.14.0 (7cbd057)",
+      "conf": "main:\n  workers: 16\n  port: 1080\n  listen-address: '192.168.1.1'\n"
+    },
+    "duration": 10,
+    "loops": 10
+  },
+  "projects": {
+    "hev-socks5-tunnel": {
+      "version": "2.21.0 (74a76b9)",
+      "repo": "https://github.com/heiher/hev-socks5-tunnel",
+      "label": "hev-socks5-tunnel",
+      "heading": "hev-socks5-tunnel",
+      "command": "# Multi-queue on, 1 process for single connection,\n# 4 processes for multiple connections\nhev-socks5-tunnel conf/main.yml",
+      "conf": "tunnel:\n  name: tun0\n  mtu: 8500\n  multi-queue: true\n  ipv4: 198.18.0.1\n  ipv6: 'fc00::1'\n\nsocks5:\n  port: 1080\n  address: 192.168.1.1\n  udp: 'udp'\n",
+      "conf_lang": "yaml",
+      "cases": {
+        "upload-single": {
+          "cmd": "iperf3 -c 192.168.0.8",
+          "summary": [
+            "[  5]   0.00-10.00  sec  68.3 GBytes  58.7 Gbits/sec    0            sender",
+            "[  5]   0.00-10.00  sec  68.3 GBytes  58.7 Gbits/sec                  receiver"
+          ],
+          "gbps": 58.7,
+          "cpu": 84.13766345434738,
+          "mem": 2.5580729166666667
+        },
+        "upload-multi": {
+          "cmd": "iperf3 -c 192.168.0.8 -P 10",
+          "summary": [
+            "[SUM]   0.00-10.00  sec   131 GBytes   113 Gbits/sec    0             sender",
+            "[SUM]   0.00-10.00  sec   131 GBytes   113 Gbits/sec                  receiver"
+          ],
+          "gbps": 113.0,
+          "cpu": 355.14670123073915,
+          "mem": 4.433159722222222
+        },
+        "download-single": {
+          "cmd": "iperf3 -c 192.168.0.8 -R -Z",
+          "summary": [
+            "[  5]   0.00-10.00  sec  72.7 GBytes  62.5 Gbits/sec    0            sender",
+            "[  5]   0.00-10.00  sec  72.7 GBytes  62.5 Gbits/sec                  receiver"
+          ],
+          "gbps": 62.5,
+          "cpu": 85.10988779673283,
+          "mem": 2.4728298611111112
+        },
+        "download-multi": {
+          "cmd": "iperf3 -c 192.168.0.8 -R -Z -P 10",
+          "summary": [
+            "[SUM]   0.00-10.00  sec   216 GBytes   185 Gbits/sec    0             sender",
+            "[SUM]   0.00-10.00  sec   216 GBytes   185 Gbits/sec                  receiver"
+          ],
+          "gbps": 185.0,
+          "cpu": 342.07680415724275,
+          "mem": 3.55859375
+        }
+      }
+    },
+    "tun2socks": {
+      "version": "2.7.0",
+      "repo": "https://github.com/xjasonlyu/tun2socks",
+      "label": "tun2socks",
+      "heading": "tun2socks",
+      "command": "tun2socks-linux-amd64 --device tun0 --mtu 8500 --proxy socks5://192.168.1.1:1080 --loglevel error",
+      "conf": null,
+      "conf_lang": null,
+      "cases": {
+        "upload-single": {
+          "cmd": "iperf3 -c 192.168.0.8",
+          "summary": [
+            "[  5]   0.00-10.00  sec  17.0 GBytes  14.6 Gbits/sec    0            sender",
+            "[  5]   0.00-10.00  sec  17.0 GBytes  14.6 Gbits/sec                  receiver"
+          ],
+          "gbps": 14.6,
+          "cpu": 158.79185982890382,
+          "mem": 23.943489583333335
+        },
+        "upload-multi": {
+          "cmd": "iperf3 -c 192.168.0.8 -P 10",
+          "summary": [
+            "[SUM]   0.00-10.00  sec  29.6 GBytes  25.4 Gbits/sec  313             sender",
+            "[SUM]   0.00-10.00  sec  29.6 GBytes  25.4 Gbits/sec                  receiver"
+          ],
+          "gbps": 25.4,
+          "cpu": 307.98934668227645,
+          "mem": 30.3296875
+        },
+        "download-single": {
+          "cmd": "iperf3 -c 192.168.0.8 -R -Z",
+          "summary": [
+            "[  5]   0.00-10.00  sec  14.1 GBytes  12.1 Gbits/sec    0            sender",
+            "[  5]   0.00-10.00  sec  14.1 GBytes  12.1 Gbits/sec                  receiver"
+          ],
+          "gbps": 12.1,
+          "cpu": 151.918405154424,
+          "mem": 29.167881944444446
+        },
+        "download-multi": {
+          "cmd": "iperf3 -c 192.168.0.8 -R -Z -P 10",
+          "summary": [
+            "[SUM]   0.00-10.00  sec  63.4 GBytes  54.4 Gbits/sec    0             sender",
+            "[SUM]   0.00-10.00  sec  63.3 GBytes  54.4 Gbits/sec                  receiver"
+          ],
+          "gbps": 54.4,
+          "cpu": 1282.339037853189,
+          "mem": 91.8426846590909
+        }
+      }
+    },
+    "tun2proxy": {
+      "version": "0.8.7",
+      "repo": "https://github.com/tun2proxy/tun2proxy",
+      "label": "tun2proxy",
+      "heading": "tun2proxy",
+      "command": "tun2proxy-bin --tun tun0 --mtu 8500 --tcp-mss 8460 --proxy socks5://192.168.1.1:1080 --verbosity error",
+      "conf": null,
+      "conf_lang": null,
+      "cases": {
+        "upload-single": {
+          "cmd": "iperf3 -c 192.168.0.8",
+          "summary": [
+            "[  5]   0.00-10.00  sec  19.1 GBytes  16.4 Gbits/sec    0            sender",
+            "[  5]   0.00-10.00  sec  19.1 GBytes  16.4 Gbits/sec                  receiver"
+          ],
+          "gbps": 16.4,
+          "cpu": 186.14578378176873,
+          "mem": 11.371354166666666
+        },
+        "upload-multi": {
+          "cmd": "iperf3 -c 192.168.0.8 -P 10",
+          "summary": [
+            "[SUM]   0.00-10.00  sec  20.4 GBytes  17.5 Gbits/sec    0             sender",
+            "[SUM]   0.00-10.00  sec  20.4 GBytes  17.5 Gbits/sec                  receiver"
+          ],
+          "gbps": 17.5,
+          "cpu": 262.3274427405687,
+          "mem": 11.120052083333333
+        },
+        "download-single": {
+          "cmd": "iperf3 -c 192.168.0.8 -R -Z",
+          "summary": [
+            "[  5]   0.00-10.00  sec  15.7 GBytes  13.5 Gbits/sec    0            sender",
+            "[  5]   0.00-10.00  sec  15.7 GBytes  13.5 Gbits/sec                  receiver"
+          ],
+          "gbps": 13.5,
+          "cpu": 91.24007829869598,
+          "mem": 9.682986111111111
+        },
+        "download-multi": {
+          "cmd": "iperf3 -c 192.168.0.8 -R -Z -P 10",
+          "summary": [
+            "[SUM]   0.00-10.00  sec  25.4 GBytes  21.8 Gbits/sec    0             sender",
+            "[SUM]   0.00-10.00  sec  25.4 GBytes  21.8 Gbits/sec                  receiver"
+          ],
+          "gbps": 21.8,
+          "cpu": 288.718046493563,
+          "mem": 11.491493055555555
+        }
+      }
+    }
+  }
+}
